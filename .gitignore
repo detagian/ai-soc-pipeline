@@ -1,0 +1,32 @@
+# ===== Rahasia & data pribadi (JANGAN di-commit) =====
+# Peta alias->IP asli dan kunci HMAC bersifat sensitif (UU PDP).
+**/private/
+**/*.key
+**/ip_map.json
+**/hmac.key
+
+# ===== Keluaran runtime (dibuat saat sistem berjalan) =====
+AutoZeekWatch/alerts/*.json
+AutoZeekWatch/anomalies.log
+AutoZeekWatch/responder.log
+AutoZeekWatch/hitl_queue.json
+AutoZeekWatch/episodes*.csv
+AutoZeekWatch/metrik_hasil.csv
+lab-ai-soc/logs/zeek/*.log
+lab-ai-soc/logs/zeek/*
+
+# tetap simpan placeholder folder
+!**/.gitkeep
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# ===== OS/editor =====
+.DS_Store
+*.swp
+.idea/
+.vscode/

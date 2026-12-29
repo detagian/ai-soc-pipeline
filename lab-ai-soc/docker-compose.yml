@@ -1,0 +1,50 @@
+# Lab AI-SOC. Jaringan "lab" bersifat internal: tidak terhubung ke internet.
+name: lab-ai-soc
+
+services:
+  victim:                       # server korban: SSH + web sederhana
+    build: ./victim
+    container_name: victim
+    cap_add: [NET_ADMIN]        # dibutuhkan iptables untuk blokir IP
+    restart: unless-stopped
+    networks:
+      lab:
+        ipv4_address: 172.30.0.20
+
+  zeek:                         # Lapisan 1: merekam trafik milik victim
+    image: zeek/zeek:lts
+    container_name: zeek
+    network_mode: "service:victim"
+    depends_on: [victim]
+    cap_add: [NET_RAW, NET_ADMIN]
+    working_dir: /logs
+    command: ["zeek", "-C", "-i", "eth0", "LogAscii::use_json=T"]
+    volumes:
+      - ./logs/zeek:/logs
+    init: true
+    restart: unless-stopped
+
+  attacker:                     # penyerang: nmap + hydra
+    build: ./attacker
+    container_name: attacker
+    init: true
+    restart: unless-stopped
+    networks:
+      lab:
+        ipv4_address: 172.30.0.10
+
+  client:                       # pengguna normal (trafik benign)
+    build: ./attacker
+    container_name: client
+    init: true
+    restart: unless-stopped
+    networks:
+      lab:
+        ipv4_address: 172.30.0.11
+
+networks:
+  lab:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
